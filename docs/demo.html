@@ -1,0 +1,57 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>NarrativeOS · 让长篇写作 Agent 记住上一段</title>
+<style>
+*{box-sizing:border-box}body{background:#f5f3eb;color:#183d37;margin:0;font:16px/1.7 "Microsoft YaHei",sans-serif}main{max-width:1050px;margin:auto;padding:36px 32px}
+header,nav,.flex{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+header{border-bottom:1px solid #bdcfc6;padding-bottom:14px}header strong{font: bold 26px Georgia}
+small,header span{color:#57716a;font-size:13px;letter-spacing:1px}h1{font: bold clamp(32px,4vw,52px)/1.25 "SimSun",serif;letter-spacing:-1px;margin:26px 0 12px}
+h2{font: bold 25px/1.45 "SimSun",serif;margin:16px 0 8px}p{margin:6px 0 14px}nav{justify-content:start;margin:20px 0}
+button{border:1px solid #b2c9bd;color:#175443;font:inherit;font-weight:bold;background:transparent;padding:8px 15px;border-radius:8px;cursor:pointer}
+button[aria-pressed=true]{color:white;background:#13574a;border-color:#13574a}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}article,.panel{padding:20px;border:1px solid #d3ddd1;background:#fffefa;border-radius:14px}
+.quote{font:19px/1.95 "SimSun",serif;margin:14px 0}mark{background:#fde0ad;color:#683708}
+.hit{padding:9px 14px;background:#fcf1dc;border-left:3px solid #c67332;margin-top:10px}code{font-size:14px;overflow-wrap:anywhere}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;background:#15483e;color:#fff;padding:16px 20px;border-radius:12px;margin:22px 0}
+.metrics b{font:30px Georgia;display:block;color:#f3d6a2}.metrics span{font-size:14px}
+table{border-collapse:collapse;width:100%;margin:8px 0 12px}td,th{text-align:left;border-bottom:1px solid #c4d3c9;padding:6px 8px}
+footer{font-size:13px;border-top:1px solid #becdc3;padding-top:14px;margin-top:25px}
+@media(max-width:700px){main{padding:16px}.grid{grid-template-columns:1fr}.metrics{grid-template-columns:1fr}article{padding:14px}}
+@page{size:A4;margin:13mm}
+@media print{body{font-size:12px;background:white;line-height:1.5}main{padding:0}nav,button,.screen{display:none}header strong{font-size:22px}h1{font-size:32px;margin:14px 0 6px}h2{font-size:18px;margin:10px 0 4px}.quote{font-size:15px;margin:6px 0}.metrics{print-color-adjust:exact;margin:10px 0;padding:8px 16px}.metrics b{font-size:23px}.metrics span{font-size:12px}article,.panel{padding:12px}.grid{gap:10px}.hit{padding:5px 10px;margin-top:5px}p{margin:4px 0 6px}footer{margin-top:12px;font-size:11px}small,header span{font-size:11px}td,th{padding:4px}code{font-size:12px}}
+</style><main>
+<header><strong>NarrativeOS</strong><span>AI AGENT　 /　 WRITERS’ ROOM</span></header>
+<h1>钥匙已经还了，为什么又还一次？</h1>
+<p>长篇小说写作工作台。作者选择剧情分支，核对人物认知与场景状态，再让 Agent 起草。生成后，规则引擎把可疑动作定位到前文和草稿，作者决定是否修改。</p>
+<div class="metrics"><div><b>5 部 / 1,751 万字</b><span>本地长篇检索与章节回查</span></div><div><b>15 × 3</b><span>原创秘密 · 视角隔离对照</span></div><div><b>12 × 3</b><span>独立截点 · 三组创作回放</span></div></div>
+<nav><button aria-pressed="true" onclick="selectView(0)">01　检查场景</button><button aria-pressed="false" onclick="selectView(1)">02　查看执行路径</button><button aria-pressed="false" onclick="selectView(2)">03　核对实验</button></nav>
+<section id="demo"><div class="grid"><article><small>原创演示　 /　 截点前文</small>
+<div class="quote">广播室里只剩下许禾和林叔。<mark>许禾将钥匙还给了林叔。</mark>林叔转身离开了广播室。</div>
+<div id="states"></div></article>
+<article><div class="flex"><small>本地规则回放</small><div><button id="before" onclick="show(0)">初稿</button> <button id="after" onclick="show(1)">修改稿</button></div></div>
+<div class="quote" id="draft"></div><div id="hits"></div></article></div>
+<p class="screen"><small>两版为原创手写演示，切换展示真实检测器的预计算结果。离线页面不发起模型调用，不包含私人书稿。</small></p></section>
+<section id="path" hidden class="panel screen"><h2>从作者意图到可核对的草稿</h2>
+<p><b>01　体检与选择</b>　单主 Agent 诊断因果与代价。作者选择分支，补充保留项。</p>
+<p><b>02　节拍与确认</b>　模型提出七项场景推测，本地规则从作者素材另行提取动作。只有勾选的结构化事件进入起草。改动后需要重新确认。</p>
+<p><b>03　起草与检查</b>　使用确认卡、两段旧稿及声线统计。逐句核对重复交接、消耗、离场与文本复用，保留出处，禁止自动覆盖原稿。</p>
+<p><b>独立角色推演</b>　按时间、主体及可见范围过滤原子事实，禁用自由检索。作者起草模式允许查看多人的主观理解。</p></section>
+<section id="eval"><h2>回归结果与边界</h2>
+<table><thead><tr><th>方案</th><th>匿名模型均分 / 20</th><th>触发复核的稿件</th></tr></thead><tbody>
+<tr><td>A　直接续写</td><td>14.50</td><td>0 / 12</td></tr><tr><td>B　原三步</td><td>14.17</td><td>6 / 12</td></tr><tr><td>C　增强三步</td><td>15.50</td><td>1 / 12</td></tr></tbody></table>
+<p>上一轮同模型匿名打分，增强版对原流程 5 胜 3 平 4 负，首位稿件 12 次均为 16 分。位置偏差限制结论，真人投票独立保存。</p>
+<p>本轮离线回放相同 36 稿。8 个截点提取 11 条动作状态，7 稿触发 10 条提示，均能定位到原书。提示数不等于实际错误数。规则可能漏掉隐含动作和误读关系。</p></section>
+<section class="printinfo"><h2>工程取舍</h2>
+<p>单主 Agent 配合结构化外部状态。独立角色推演按视角与截止章裁剪，禁止自由检索。15 组原创测试中，完整秘密标记进入请求的次数从全量上下文的 15 次降至 0 次，仅验证精确标记。作者工作流通过版本绑定防止过期确认，保留 Token、耗时与费用回执。</p></section>
+<footer>Python　·　FastAPI　·　Vue 3　·　SSE　·　DeepSeek-V4.1-Flash　 /　 原创案例与本地回放，未附私人素材</footer></main>
+<script>
+const samples=[{"text": "许禾把钥匙递回去。林叔还站在窗边等着她。", "states": [{"id": "69aca8b7ef57c5c1", "action": "RETURNED", "label": "已归还", "entity": "钥匙", "holder": "林叔", "previous": "", "location": "", "evidence": {"quote": "许禾将钥匙还给了林叔。", "chapter": 1, "start": 13, "end": 24, "kind": "material"}}, {"id": "e6ac5f0c1ee8f62d", "action": "EXIT", "label": "已离场", "entity": "林叔", "holder": "", "previous": "", "location": "广播室", "evidence": {"quote": "林叔转身离开了广播室。", "chapter": 1, "start": 24, "end": 35, "kind": "material"}}], "alerts": [{"state": "69aca8b7ef57c5c1", "reason": "请核对物件、人物或动作是否已在前文发生变化", "start": 0, "end": 9, "sentence": "许禾把钥匙递回去。", "evidence": {"quote": "许禾将钥匙还给了林叔。", "chapter": 1, "start": 13, "end": 24, "kind": "material"}}, {"state": "e6ac5f0c1ee8f62d", "reason": "请核对物件、人物或动作是否已在前文发生变化", "start": 9, "end": 20, "sentence": "林叔还站在窗边等着她。", "evidence": {"quote": "林叔转身离开了广播室。", "chapter": 1, "start": 24, "end": 35, "kind": "material"}}], "chapter": 1, "draft_hash": "dcaf66dd59b5ae5eec9aeaa53ab69098f9986734b84cbd84ebb96679addd05e3", "source_hash": "6756dbe7c3b4cd68019e96579f7c5623c51249a4d84f0487104e0455d7306c48"}, {"text": "许禾的手在口袋里摸了个空。门外的钥匙响了一声，又一声，渐渐听不见了。", "states": [{"id": "69aca8b7ef57c5c1", "action": "RETURNED", "label": "已归还", "entity": "钥匙", "holder": "林叔", "previous": "", "location": "", "evidence": {"quote": "许禾将钥匙还给了林叔。", "chapter": 1, "start": 13, "end": 24, "kind": "material"}}, {"id": "e6ac5f0c1ee8f62d", "action": "EXIT", "label": "已离场", "entity": "林叔", "holder": "", "previous": "", "location": "广播室", "evidence": {"quote": "林叔转身离开了广播室。", "chapter": 1, "start": 24, "end": 35, "kind": "material"}}], "alerts": [], "chapter": 1, "draft_hash": "e5056eca00f86cd96b503b12fe6753a8afb435a35d5ed26ea84519c2e092e4ae", "source_hash": "6756dbe7c3b4cd68019e96579f7c5623c51249a4d84f0487104e0455d7306c48"}];
+function show(i){
+ const d=samples[i];document.getElementById('before').setAttribute('aria-pressed',i===0);document.getElementById('after').setAttribute('aria-pressed',i===1);
+ document.getElementById('draft').textContent=d.text;
+ document.getElementById('states').innerHTML=d.states.map(s=>'<p><b>'+s.entity+'</b>　'+s.label+'　'+(s.holder||s.location)+'</p>').join('');
+ document.getElementById('hits').innerHTML='<b>'+d.alerts.length+' 处待复核</b>'+d.alerts.map(h=>'<div class="hit">'+h.sentence+'<br>依据　'+h.evidence.quote+'</div>').join('')+(i?'<p>两处提示均已解除，仍需作者核对。</p>':'')
+}
+function selectView(i){document.querySelectorAll('nav button').forEach((e,j)=>e.setAttribute('aria-pressed',i===j));['demo','path','eval'].forEach((id,j)=>document.getElementById(id).hidden=i!==j)}
+show(0)
+</script></html>
